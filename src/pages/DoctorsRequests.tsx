@@ -4,9 +4,10 @@ import api from "../services/api";
 
 interface DoctorRequest {
   requestId: number;
-  fullName: string;
+  fullNameAr: string;
+  fullNameEn: string;
   email: string;
-  specialty: string;
+  specialtyName: string;
   status: string;
 }
 
@@ -41,10 +42,17 @@ export default function DoctorsRequests() {
       );
 
       alert("تم قبول الطلب بنجاح");
-    } catch (error) {
-      console.log(error);
-      alert("فشل قبول الطلب");
-    }
+    } catch (error: any) {
+  console.log("APPROVE ERROR FULL:", error);
+  console.log("APPROVE ERROR RESPONSE:", error.response?.data);
+
+  alert(
+    error.response?.data?.message ||
+      error.response?.data?.inner ||
+      error.response?.data ||
+      "فشل قبول الطلب"
+  );
+}
   };
 
   const rejectRequest = async (id: number) => {
@@ -157,13 +165,13 @@ export default function DoctorsRequests() {
               navigate(`/doctor-requests/${request.requestId}`)
             }
           >
-            <h2 className="request-title">{request.fullName}</h2>
+           <h2 className="request-title">{request.fullNameAr || request.fullNameEn}</h2>
 
             <p className="request-info">
               البريد الإلكتروني: {request.email}
             </p>
 
-            <p className="request-info">التخصص: {request.specialty}</p>
+            <p className="request-info"> التخصص: {request.specialtyName}</p>
 
             <p className="request-info">الحالة: {request.status}</p>
 

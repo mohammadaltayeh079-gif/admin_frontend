@@ -69,10 +69,17 @@ export default function ContentRequests() {
     }
   };
 
-  const filteredRequests =
-    selectedType === "all"
-      ? requests
-      : requests.filter((request) => request.requestType === selectedType);
+  const pendingRequests = requests.filter(
+  (request) =>
+    request.status?.toLowerCase() === "pending"
+);
+
+const filteredRequests =
+selectedType === "all"
+    ? pendingRequests
+    : pendingRequests.filter(
+        (request) => request.requestType === selectedType
+      );
 
   if (loading) return <h2>جاري التحميل...</h2>;
 

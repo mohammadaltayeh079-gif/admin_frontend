@@ -59,3 +59,4 @@ export const uploadCourseVideo = async (payload: {
 
   return await response.json();
 };
+
