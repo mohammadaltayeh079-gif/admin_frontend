@@ -4,7 +4,7 @@ import api from "../services/api";
 
 type AnyObject = Record<string, unknown>;
 
-const API_HOST = "https://localhost:7214";
+const API_HOST = "http://localhost:5179";
 
 export default function ContentRequestDetails() {
   const { id, type } = useParams();

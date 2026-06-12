@@ -195,12 +195,7 @@ selectedType === "all"
           الكورسات
         </button>
 
-        <button
-          className={`tab-btn ${selectedType === "article" ? "active" : ""}`}
-          onClick={() => setSelectedType("article")}
-        >
-          المقالات
-        </button>
+        
 
         <button
           className={`tab-btn ${

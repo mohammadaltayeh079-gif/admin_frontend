@@ -60,30 +60,18 @@ const [stats, setStats] = useState<DashboardStats | null>(null);
     number: stats?.pendingDoctorRequestsCount || 0,
   },
 
-  {
-    title: "طلبات الدكاترة المقبولة",
-    number: stats?.approvedDoctorRequestsCount || 0,
-  },
+  
 
   {
     title: "طلبات الدكاترة المرفوضة",
     number: stats?.rejectedDoctorRequestsCount || 0,
   },
 
-  {
-    title: "المقالات المعلقة",
-    number: stats?.pendingArticlesCount || 0,
-  },
+  
 
-  {
-    title: "المقالات المنشورة",
-    number: stats?.approvedArticlesCount || 0,
-  },
+  
 
-  {
-    title: "المقالات المرفوضة",
-    number: stats?.rejectedArticlesCount || 0,
-  },
+  
 
   {
     title: "الكورسات المعلقة",

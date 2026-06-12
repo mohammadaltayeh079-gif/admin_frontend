@@ -14,15 +14,17 @@ interface DoctorRequest {
 export default function DoctorsRequests() {
   const [requests, setRequests] = useState<DoctorRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [processingId, setProcessingId] = useState<number | null>(null);
 
   const navigate = useNavigate();
 
   const fetchRequests = async () => {
     try {
+      setLoading(true);
       const response = await api.get("/Admin/doctor-requests/pending");
-      setRequests(response.data);
+      setRequests(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
-      console.log(error);
+      console.log("FETCH REQUESTS ERROR:", error);
       alert("فشل تحميل الطلبات");
     } finally {
       setLoading(false);
@@ -35,6 +37,8 @@ export default function DoctorsRequests() {
 
   const approveRequest = async (id: number) => {
     try {
+      setProcessingId(id);
+
       await api.post(`/Admin/doctor-requests/${id}/approve`);
 
       setRequests((prev) =>
@@ -43,28 +47,36 @@ export default function DoctorsRequests() {
 
       alert("تم قبول الطلب بنجاح");
     } catch (error: any) {
-  console.log("APPROVE ERROR FULL:", error);
-  console.log("APPROVE ERROR RESPONSE:", error.response?.data);
+      console.log("APPROVE ERROR FULL:", error);
+      console.log("APPROVE ERROR RESPONSE:", error.response?.data);
 
-  alert(
-    error.response?.data?.message ||
-      error.response?.data?.inner ||
-      error.response?.data ||
-      "فشل قبول الطلب"
-  );
-}
+      alert(
+        error.response?.data?.message ||
+          error.response?.data?.inner ||
+          error.response?.data ||
+          "فشل قبول الطلب"
+      );
+    } finally {
+      setProcessingId(null);
+    }
   };
 
   const rejectRequest = async (id: number) => {
     const reason = prompt("اكتب سبب الرفض");
 
-    if (!reason) return;
+    if (!reason || reason.trim() === "") return;
 
     try {
+      setProcessingId(id);
+
       await api.post(
-        `/Admin/doctor-requests/${id}/reject?reason=${encodeURIComponent(
-          reason
-        )}`
+        `/Admin/doctor-requests/${id}/reject`,
+        null,
+        {
+          params: {
+            reason: reason.trim(),
+          },
+        }
       );
 
       setRequests((prev) =>
@@ -72,9 +84,18 @@ export default function DoctorsRequests() {
       );
 
       alert("تم رفض الطلب بنجاح");
-    } catch (error) {
-      console.log(error);
-      alert("فشل رفض الطلب");
+    } catch (error: any) {
+      console.log("REJECT ERROR FULL:", error);
+      console.log("REJECT ERROR RESPONSE:", error.response?.data);
+
+      alert(
+        error.response?.data?.message ||
+          error.response?.data?.inner ||
+          error.response?.data ||
+          "فشل رفض الطلب"
+      );
+    } finally {
+      setProcessingId(null);
     }
   };
 
@@ -121,94 +142,106 @@ export default function DoctorsRequests() {
           margin-top: 18px;
         }
 
-        .details-btn {
-          background: #14b8a6;
+        .details-btn,
+        .approve-btn,
+        .reject-btn {
           color: white;
           border: none;
           padding: 10px 18px;
           border-radius: 10px;
           cursor: pointer;
           font-weight: bold;
+        }
+
+        .details-btn {
+          background: #14b8a6;
         }
 
         .approve-btn {
           background: #7C3AED;
-          color: white;
-          border: none;
-          padding: 10px 18px;
-          border-radius: 10px;
-          cursor: pointer;
-          font-weight: bold;
         }
 
         .reject-btn {
           background: #ef4444;
-          color: white;
-          border: none;
-          padding: 10px 18px;
-          border-radius: 10px;
-          cursor: pointer;
-          font-weight: bold;
+        }
+
+        button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
         }
       `}</style>
 
-      <h1 style={{ marginBottom: "30px" }}>
-        طلبات تسجيل الدكاترة
-      </h1>
+      <h1 style={{ marginBottom: "30px" }}>طلبات تسجيل الدكاترة</h1>
 
-      <div className="requests-grid">
-        {requests.map((request) => (
-          <div
-            className="request-card"
-            key={request.requestId}
-            onClick={() =>
-              navigate(`/doctor-requests/${request.requestId}`)
-            }
-          >
-           <h2 className="request-title">{request.fullNameAr || request.fullNameEn}</h2>
+      {requests.length === 0 ? (
+        <h2>لا توجد طلبات حالياً</h2>
+      ) : (
+        <div className="requests-grid">
+          {requests.map((request) => (
+            <div
+              className="request-card"
+              key={request.requestId}
+              onClick={() =>
+                navigate(`/doctor-requests/${request.requestId}`)
+              }
+            >
+              <h2 className="request-title">
+                {request.fullNameAr || request.fullNameEn}
+              </h2>
 
-            <p className="request-info">
-              البريد الإلكتروني: {request.email}
-            </p>
+              <p className="request-info">
+                البريد الإلكتروني: {request.email}
+              </p>
 
-            <p className="request-info"> التخصص: {request.specialtyName}</p>
+              <p className="request-info">
+                التخصص: {request.specialtyName}
+              </p>
 
-            <p className="request-info">الحالة: {request.status}</p>
+              <p className="request-info">
+                الحالة: {request.status}
+              </p>
 
-            <div className="buttons">
-              <button
-                className="details-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(`/doctor-requests/${request.requestId}`);
-                }}
-              >
-                عرض التفاصيل
-              </button>
+              <div className="buttons">
+                <button
+                  type="button"
+                  className="details-btn"
+                  disabled={processingId === request.requestId}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/doctor-requests/${request.requestId}`);
+                  }}
+                >
+                  عرض التفاصيل
+                </button>
 
-              <button
-                className="approve-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  approveRequest(request.requestId);
-                }}
-              >
-                قبول
-              </button>
+                <button
+                  type="button"
+                  className="approve-btn"
+                  disabled={processingId === request.requestId}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    approveRequest(request.requestId);
+                  }}
+                >
+                  {processingId === request.requestId ? "جاري..." : "قبول"}
+                </button>
 
-              <button
-                className="reject-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  rejectRequest(request.requestId);
-                }}
-              >
-                رفض
-              </button>
+                <button
+                  type="button"
+                  className="reject-btn"
+                  disabled={processingId === request.requestId}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    rejectRequest(request.requestId);
+                  }}
+                >
+                  {processingId === request.requestId ? "جاري..." : "رفض"}
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

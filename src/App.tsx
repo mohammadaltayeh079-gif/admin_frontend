@@ -5,7 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import DoctorsRequests from "./pages/DoctorsRequests";
 import DoctorRequestDetails from "./pages/DoctorRequestDetails.tsx";
 import ContentRequests from "./pages/ContentRequests";
-import Notifications from "./pages/Notifications";
+
 
 import AdminLayout from "./layouts/AdminLayout";
 
@@ -28,7 +28,7 @@ export default function App() {
         element={<ContentRequestDetails />}
         />
 
-        <Route path="/notifications" element={<Notifications />} />
+       
       </Route>
 
       <Route path="*" element={<Navigate to="/" />} />

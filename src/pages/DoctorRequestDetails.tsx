@@ -19,11 +19,13 @@ interface DoctorRequestDetails {
   studyPlace: string;
   status: string;
   createdAt: string;
+  yearsOfExperience?: number;
+certificates?: string;
   profileImage?: string | null;
   files: FileItem[];
 }
 
-const API_ORIGIN = "https://localhost:7214";
+const API_ORIGIN = "http://localhost:5179";
 
 export default function DoctorRequestDetails() {
   const { id } = useParams();
@@ -183,9 +185,33 @@ export default function DoctorRequestDetails() {
         <p className="info">رقم الهاتف: {request.phoneNumber}</p>
         <p className="info">الرقم الوطني: {request.nationalId}</p>
         <p className="info">التخصص: {request.specialty}</p>
+        <p className="info">
+  سنوات الخبرة: {request.yearsOfExperience || 0}
+</p>
         {request.specialty === "الطب النفسي" && (<p className="info">مكان الدراسة: {request.studyPlace}</p>
 )}
         <p className="info">الحالة: {request.status}</p>
+        {request.certificates && (
+  <div
+    style={{
+      background: "#f5f3ff",
+      padding: "15px",
+      borderRadius: "14px",
+      marginTop: "15px",
+      marginBottom: "15px",
+    }}
+  >
+    <h3>الشهادات</h3>
+
+    {JSON.parse(request.certificates).map(
+      (certificate: string, index: number) => (
+        <p key={index}>
+          • {certificate}
+        </p>
+      )
+    )}
+  </div>
+)}
 
         <p className="info">
           تاريخ التقديم: {new Date(request.createdAt).toLocaleDateString()}
@@ -202,7 +228,7 @@ export default function DoctorRequestDetails() {
 
               {file.filePath.match(/\.(jpg|jpeg|png|webp)$/i) ? (
   <img
-    src={`https://localhost:7214${file.filePath}`}
+    src={`http://localhost:5179${file.filePath}`}
     alt={file.fileName}
     className="file-image"
     onClick={() =>
@@ -217,7 +243,7 @@ export default function DoctorRequestDetails() {
   />
 ) : (
   <a
-    href={`https://localhost:7214${file.filePath}`}
+    href={`http://localhost:5179${file.filePath}`}
     target="_blank"
     rel="noreferrer"
     style={{

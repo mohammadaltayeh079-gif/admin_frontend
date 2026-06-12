@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { FaHome, FaUserMd, FaFileAlt, FaBell, FaSignOutAlt } from "react-icons/fa";
+import { FaHome, FaUserMd, FaFileAlt, FaSignOutAlt } from "react-icons/fa";
 
 export default function AdminLayout() {
   const location = useLocation();
@@ -9,7 +9,7 @@ export default function AdminLayout() {
     { title: "الرئيسية", path: "/dashboard", icon: <FaHome /> },
     { title: "طلبات الدكاترة", path: "/doctor-requests", icon: <FaUserMd /> },
     { title: "طلبات المحتوى", path: "/content-requests", icon: <FaFileAlt /> },
-    { title: "الإشعارات", path: "/notifications", icon: <FaBell /> },
+    
   ];
 
   const handleLogout = () => {

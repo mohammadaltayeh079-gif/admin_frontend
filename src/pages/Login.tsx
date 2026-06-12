@@ -8,7 +8,7 @@ import {
   FaShieldAlt,
   FaHeart,
   FaBolt,
-  FaUsers,
+  
 } from "react-icons/fa";
 
 export default function Login() {
@@ -16,27 +16,33 @@ export default function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const handleLogin = async () => {
   if (!email || !password) {
     alert("الرجاء إدخال البريد الإلكتروني وكلمة المرور");
     return;
   }
+  setErrorMessage("");
 
   try {
-    const response = await api.post("/Admin/login", {
-      email,
-      password,
-    });
+  const response = await api.post("/Admin/login", {
+    email,
+    password,
+  });
 
-    localStorage.setItem("adminToken", response.data.token);
+  localStorage.setItem("adminToken", response.data.token);
 
-    navigate("/dashboard");
-  } catch (error) {
-    console.log(error);
-    alert("بيانات الدخول غير صحيحة أو حدث خطأ في الاتصال");
-  }
+  navigate("/dashboard");
+} catch (error: any) {
+  console.log("LOGIN ERROR:", error);
+  console.log("LOGIN RESPONSE:", error?.response?.data);
+  console.log("LOGIN STATUS:", error?.response?.status);
+
+  setErrorMessage("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+}
 };
+
 
   return (
     <div className="login-page" dir="rtl">
@@ -59,9 +65,9 @@ export default function Login() {
         }
 
         .heart-frame {
-  position: absolute;
-  width: 1100px;
-  height: 750px;
+        position: absolute;
+        width: 1100px;
+        height: 750px;
           top: -10px;
           left: 50%;
           transform: translateX(-50%);
@@ -396,6 +402,18 @@ export default function Login() {
           />
           <FaEye />
         </div>
+        {errorMessage && (
+  <p
+    style={{
+      color: "#DC2626",
+      fontSize: "14px",
+      marginBottom: "12px",
+      fontWeight: "600",
+    }}
+  >
+    {errorMessage}
+  </p>
+)}
 
         <button className="login-btn" onClick={handleLogin}>
           تسجيل الدخول
@@ -433,15 +451,7 @@ export default function Login() {
           </div>
         </div>
 
-        <div className="feature">
-          <div className="feature-icon">
-            <FaUsers />
-          </div>
-          <div>
-            <h3>مجتمع متكامل</h3>
-            <p>تحكم كامل بمنصة احكِ</p>
-          </div>
-        </div>
+        
       </div>
     </div>
   );
